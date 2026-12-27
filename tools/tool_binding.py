@@ -1,9 +1,17 @@
+import os
+from dotenv import load_dotenv
 from tools.tool_building.arxiv import arxiv_tool
 from tools.tool_building.clock import get_system_time
 from tools.tool_building.duck import duckduckgo_tool
 from tools.tool_building.wiki import wiki_tool
-from llms.gemini_client import llm as gemini_llm
-from llms.ollama_client import llm as ollama_llm
+
+load_dotenv()
+
+# Only load the client in use, so running Ollama does not need a Gemini key
+if os.getenv("LLM_PROVIDER", "ollama") == "gemini":
+    from llms.gemini_client import llm
+else:
+    from llms.ollama_client import llm
 
 tools = [
     arxiv_tool,
@@ -12,5 +20,4 @@ tools = [
     get_system_time 
 ]
 
-llm_with_tools = ollama_llm.bind_tools(tools)
-# llm_with_tools = gemini_llm.bind_tools(tools)
+llm_with_tools = llm.bind_tools(tools)

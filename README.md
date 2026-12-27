@@ -1,4 +1,4 @@
-# ERP AI Agent
+# ReAct Graph AI Agent
 
 A production-ready autonomous agent system built with LangGraph and LangChain. The system demonstrates end-to-end LLM application architecture including multi-model orchestration, tool integration, and state management for complex workflows.
 
@@ -70,6 +70,9 @@ FastAPI provides REST endpoints for agent interaction. The service design ensure
 ## Project Structure
 
 ```
+main.py                   # FastAPI app
+app/api/chat.py           # POST /chat
+
 langgraph_service/
 ├── graph.py              # StateGraph definition and compilation
 ├── state.py              # TypedDict schema for agent state
@@ -115,28 +118,30 @@ This project demonstrates practical solutions to:
 ### Installation
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -e .
+uv sync
 ```
 
 ### Configuration
 
-Set environment variables:
 ```bash
-export GOOGLE_API_KEY="your-google-ai-key"
-# For local model usage, configure Ollama endpoint
+cp .env.example .env
 ```
+
+Set `LLM_PROVIDER` to `ollama` (the default) or `gemini`. Gemini also needs `GEMINI_API_KEY`.
 
 ### Running the Agent
 
 ```bash
 # Start the FastAPI server
-uvicorn main:app --reload
+uv run uvicorn main:app --reload
 
-# Or invoke the graph directly
-python -c "from langgraph_service.graph import react_graph; react_graph.invoke({'messages': [...]})"
+# Ask a question
+curl -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "What time is it?"}'
 ```
+
+The reply is `{"answer": "..."}`. Interactive docs are at `http://localhost:8000/docs`.
 
 ## Design Patterns
 
@@ -154,7 +159,7 @@ This pattern enables the agent to decide between tool invocation and response ge
 ### Tool Binding
 LLMs are enhanced with structured tool definitions:
 ```python
-llm_with_tools = ollama_llm.bind_tools(tools)
+llm_with_tools = llm.bind_tools(tools)
 ```
 This abstraction allows seamless switching between LLM providers while maintaining tool compatibility.
 

@@ -22,9 +22,12 @@ graph.add_edge("llm_node", END)
 react_graph = graph.compile()
 
 
-png = react_graph.get_graph().draw_mermaid_png()
-with open("graph.png", "wb") as f:
-    f.write(png)
+# Redraw graph.png with: uv run python -m langgraph_service.graph
+# This calls the mermaid.ink website, so it must not run every time the API starts.
+if __name__ == "__main__":
+    png = react_graph.get_graph().draw_mermaid_png()
+    with open("graph.png", "wb") as f:
+        f.write(png)
 
 # response = react_graph.invoke({"messages": [HumanMessage(content="What time is it?")]})
 # print(response['messages'][-1].content)
